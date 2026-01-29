@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-League - Reciclagem Gamificada</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Orbitron', sans-serif;
+}
+
+body {
+    background: radial-gradient(circle at top, #0a0a0f, #000);
+    color: #00ffcc;
+    height: 100vh;
+}
+
+.container {
+    display: flex;
+    height: 100vh;
+    padding: 20px;
+    gap: 20px;
+}
+
+/* Painel Central */
+.main-panel {
+    flex: 2;
+    background: rgba(10, 10, 25, 0.9);
+    border: 2px solid #6f00ff;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.title {
+    text-align: center;
+    font-size: 2rem;
+    color: #6f00ff;
+    text-shadow: 0 0 10px #6f00ff;
+}
+
+.buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+button {
+    padding: 20px;
+    font-size: 1.2rem;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #000;
+    background: linear-gradient(135deg, #00ffcc, #6f00ff);
+    box-shadow: 0 0 15px #00ffcc;
+    transition: transform 0.2s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+.xp-feedback {
+    position: absolute;
+    font-size: 1.5rem;
+    color: #00ffcc;
+    animation: floatUp 1s ease-out forwards;
+}
+
+@keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-50px); }
+}
+
+/* Barra de Progresso */
+.progress-container {
+    margin-top: 20px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 25px;
+    background: #111;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid #00ffcc;
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00ffcc, #6f00ff);
+    transition: width 0.3s;
+}
+
+.level-text {
+    text-align: center;
+    margin-top: 10px;
+}
+
+/* Ranking */
+.ranking {
+    flex: 1;
+    background: rgba(10, 10, 25, 0.9);
+    border: 2px solid #00ffcc;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.ranking h2 {
+    text-align: center;
+    margin-bottom: 15px;
+    color: #00ffcc;
+}
+
+.ranking ul {
+    list-style: none;
+}
+
+.ranking li {
+    padding: 8px;
+    border-bottom: 1px solid #333;
+}
+
+/* Level Up */
+.level-up {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: #00ffcc;
+    font-size: 3rem;
+    text-shadow: 0 0 20px #6f00ff;
+    z-index: 10;
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="main-panel">
+        <div class="title">E-League ⚡</div>
+
+        <div class="buttons">
+            <button onclick="addXP(10)">🔌 Detectar Cabo (+10 XP)</button>
+            <button onclick="addXP(20)">🔋 Detectar Pilha (+20 XP)</button>
+            <button onclick="addXP(100)">📱 Detectar Celular (+100 XP)</button>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="level-text" id="levelText">XP: 0 / 100</div>
+        </div>
+    </div>
+
+    <div class="ranking">
+        <h2>🏆 Top Recicladores</h2>
+        <ul id="rankingList">
+            <li>🥇 SucataMaster - 1240 XP</li>
+            <li>🥈 LordOfCables - 980 XP</li>
+            <li>🥉 BateriaKing - 860 XP</li>
+            <li>🔧 ChipDestroyer - 640 XP</li>
+        </ul>
+    </div>
+</div>
+
+<div class="level-up" id="levelUp">🚀 LEVEL UP!</div>
+
+<script>
+let xp = 0;
+
+function addXP(value) {
+    xp += value;
+    if (xp > 100) xp = 100;
+
+    document.getElementById('progress').style.width = xp + '%';
+    document.getElementById('levelText').innerText = `XP: ${xp} / 100`;
+
+    const feedback = document.createElement('div');
+    feedback.className = 'xp-feedback';
+    feedback.innerText = `+${value} XP`;
+    feedback.style.left = '50%';
+    feedback.style.top = '50%';
+    document.body.appendChild(feedback);
+
+    setTimeout(() => feedback.remove(), 1000);
+
+    if (xp >= 100) {
+        showLevelUp();
+        xp = 0;
+        setTimeout(() => {
+            document.getElementById('progress').style.width = '0%';
+            document.getElementById('levelText').innerText = 'XP: 0 / 100';
+        }, 1500);
+    }
+}
+
+function showLevelUp() {
+    const level = document.getElementById('levelUp');
+    level.style.display = 'flex';
+    setTimeout(() => level.style.display = 'none', 1500);
+}
+</script>
+
+</body>
+</html>
